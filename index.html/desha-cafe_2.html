@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desha Café</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Aref+Ruqaa:wght@400;700&display=swap');
+
+  :root{
+    --bg: #f3ead9;
+    --bg-deep: #2a1c14;
+    --ink: #2a1c14;
+    --rust: #b75c3b;
+    --olive: #6e6b3f;
+    --cream: #fffaf0;
+    --line: rgba(42,28,20,0.15);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height:100vh;
+  }
+  .display{ font-family: 'Aref Ruqaa', serif; }
+
+  header{
+    padding: 48px 24px 32px;
+    text-align:center;
+    background: linear-gradient(180deg, var(--bg-deep) 0%, #3a2718 100%);
+    color: var(--cream);
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 18px 18px;
+    opacity:0.5;
+  }
+  header .eyebrow{
+    position:relative; z-index:1;
+    font-size:13px; letter-spacing:4px; text-transform:uppercase;
+    color: #d9b98a; margin-bottom:10px;
+  }
+  header h1{
+    position:relative; z-index:1;
+    font-size: clamp(40px, 8vw, 64px);
+    font-weight:700;
+    color: var(--cream);
+  }
+  header p{
+    position:relative; z-index:1;
+    margin-top:10px; font-size:16px; color: #d9c8b0;
+  }
+
+  .wrap{ max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+  .menu-section{ padding: 40px 0 120px; }
+  .cat-title{
+    display:flex; align-items:center; gap:14px;
+    margin: 38px 0 18px;
+  }
+  .cat-title h2{ font-family:'Aref Ruqaa', serif; font-size:28px; color: var(--rust); white-space:nowrap;}
+  .cat-title .rule{ flex:1; height:1px; background: var(--line); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .item{
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display:flex; flex-direction:column; gap:10px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .item:hover{ transform: translateY(-2px); box-shadow: 0 8px 22px rgba(42,28,20,0.08); }
+  .item-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .item-name{ font-weight:700; font-size:17px; }
+  .item-price{ font-weight:700; color: var(--rust); white-space:nowrap; }
+  .stock{ font-size:12px; color: var(--olive); }
+  .stock.low{ color: #b73b3b; font-weight:700; }
+  .stock.out{ color: #999; }
+
+  .admin-bar{
+    position:fixed; top:0; left:0; right:0; z-index:60;
+    background: var(--rust); color:#fff; font-size:12px;
+    padding:6px 14px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .admin-bar button{
+    background:rgba(255,255,255,0.2); border:none; color:#fff; border-radius:6px;
+    padding:4px 10px; font-size:11px; cursor:pointer; font-family:'Cairo',sans-serif;
+  }
+  .admin-toggle{
+    position:fixed; bottom:70px; left:14px; z-index:60;
+    background: var(--bg-deep); color:#d9c8b0; border:none; border-radius:20px;
+    padding:6px 12px; font-size:11px; cursor:pointer; opacity:0.55;
+  }
+  .admin-stock{ font-size:11px; color:#7a6a55; }
+
+  .item-bottom{ display:flex; justify-content:space-between; align-items:center; margin-top:auto; }
+  .qty-control{ display:flex; align-items:center; gap:10px; }
+  .qty-control button{
+    width:30px; height:30px; border-radius:8px; border:1px solid var(--line);
+    background: var(--bg); font-size:16px; cursor:pointer; font-weight:700; color:var(--ink);
+  }
+  .qty-control button:disabled{ opacity:.35; cursor:not-allowed; }
+  .qty-control span{ min-width:18px; text-align:center; font-weight:700; }
+
+  .add-btn{
+    background: var(--rust); color:#fff; border:none; border-radius:8px;
+    padding:7px 16px; font-weight:700; font-size:13px; cursor:pointer;
+    font-family:'Cairo',sans-serif;
+  }
+  .add-btn:disabled{ background:#bbb; cursor:not-allowed; }
+
+  /* cart bar */
+  .cart-bar{
+    position:fixed; bottom:0; left:0; right:0;
+    background: var(--bg-deep); color:var(--cream);
+    padding:14px 20px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.25);
+    z-index:50;
+  }
+  .cart-bar .info{ font-size:14px; color:#d9c8b0; }
+  .cart-bar .total{ font-family:'Aref Ruqaa', serif; font-size:22px; color:var(--cream); margin-inline-start:8px; }
+  .checkout-btn{
+    background: var(--olive); color:#fff; border:none; border-radius:10px;
+    padding:12px 22px; font-weight:700; font-size:15px; cursor:pointer;
+    font-family:'Cairo',sans-serif;
+  }
+  .checkout-btn:disabled{ background:#555; cursor:not-allowed; }
+
+  /* modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,12,8,0.55);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background: var(--cream); border-radius:16px; max-width:420px; width:100%;
+    padding:24px; max-height:85vh; overflow-y:auto;
+  }
+  .modal h3{ font-family:'Aref Ruqaa', serif; font-size:24px; color:var(--rust); margin-bottom:14px;}
+  .modal-row{ display:flex; justify-content:space-between; font-size:14px; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .modal-total{ display:flex; justify-content:space-between; font-weight:700; padding-top:12px; font-size:16px; }
+  .field{ margin-top:14px; }
+  .field label{ font-size:13px; display:block; margin-bottom:5px; color:#5a4a3a; }
+  .field input{
+    width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line);
+    font-family:'Cairo',sans-serif; font-size:14px; background:#fff;
+  }
+  .modal-actions{ display:flex; gap:10px; margin-top:18px; }
+  .modal-actions button{ flex:1; padding:11px; border-radius:9px; border:none; font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif; }
+  .cancel-btn{ background:#e9e0cf; color:var(--ink); }
+  .send-btn{ background:#25D366; color:#fff; }
+
+  footer{ text-align:center; padding:18px; font-size:12px; color:#8a7a66; }
+</style>
+</head>
+<body>
+
+<div class="admin-bar" id="adminBar" style="display:none;">
+  <span>وضع الإدارة — بتشوف المخزون الحقيقي</span>
+  <button id="exitAdmin">خروج من وضع الإدارة</button>
+</div>
+
+<header>
+  <div class="eyebrow">قهوة • نكهة • حكاية</div>
+  <h1 class="display">Desha Café</h1>
+  <p>اختار أوردرك، وإحنا نبعته على طول</p>
+</header>
+
+<button class="admin-toggle" id="adminToggle">دخول الإدارة</button>
+
+<div class="wrap menu-section" id="menuRoot"></div>
+
+<div class="cart-bar">
+  <div class="info">عدد الأصناف: <span id="cartCount">0</span> <span class="total" id="cartTotal">0 ج.م</span></div>
+  <button class="checkout-btn" id="checkoutBtn" disabled>إتمام الطلب</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>تأكيد الطلب</h3>
+    <div id="modalItems"></div>
+    <div class="modal-total"><span>الإجمالي</span><span id="modalTotal">0 ج.م</span></div>
+    <div class="field">
+      <label>اسمك</label>
+      <input type="text" id="custName" placeholder="مثلاً: محمد">
+    </div>
+    <div class="field">
+      <label>طريقة الاستلام</label>
+      <select id="deliveryType" style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); font-family:'Cairo',sans-serif; font-size:14px; background:#fff;">
+        <option value="pickup">استلام من الكافيه</option>
+        <option value="delivery">توصيل للمنزل</option>
+      </select>
+    </div>
+    <div class="field" id="addressField" style="display:none;">
+      <label>العنوان بالتفصيل</label>
+      <input type="text" id="custAddress" placeholder="الحي، الشارع، رقم العمارة">
+    </div>
+    <div class="field" id="deliveryRow" style="display:none;">
+      <div class="modal-row"><span>رسوم التوصيل</span><span id="deliveryFeeText">0 ج.م</span></div>
+      <div class="modal-total"><span>الإجمالي شامل التوصيل</span><span id="finalTotal">0 ج.م</span></div>
+    </div>
+    <div class="field">
+      <label>رقم تليفونك للتواصل</label>
+      <input type="text" id="custPhone" placeholder="مثلاً: 010xxxxxxxx">
+    </div>
+    <div class="modal-actions">
+      <button class="cancel-btn" id="cancelBtn">رجوع</button>
+      <button class="send-btn" id="sendBtn">إرسال على واتساب</button>
+    </div>
+  </div>
+</div>
+
+<footer>Desha Café — صُنع بحب ☕</footer>
+
+<script>
+const WHATSAPP_NUMBER = "201147650167"; // رقم الكافيه بصيغة دولية بدون +
+const ADMIN_PASSWORD = "desha2026"; // غيّرها لكلمة سر تانية لو حبيت
+const DELIVERY_FEE = 20; // رسوم التوصيل بالجنيه
+
+const MENU = [
+  { cat: "مشروبات ساخنة", items: [
+    { id: "esp", name: "إسبريسو", price: 35, stock: 40 },
+    { id: "ame", name: "أمريكانو", price: 40, stock: 35 },
+    { id: "cap", name: "كابتشينو", price: 50, stock: 30 },
+    { id: "lat", name: "لاتيه", price: 55, stock: 30 },
+    { id: "tea", name: "شاي بالنعناع", price: 25, stock: 50 },
+  ]},
+  { cat: "مشروبات باردة", items: [
+    { id: "ice", name: "آيس كافيه", price: 55, stock: 25 },
+    { id: "fra", name: "فرابيه", price: 60, stock: 20 },
+    { id: "leo", name: "ليمون بالنعناع", price: 35, stock: 30 },
+    { id: "man", name: "عصير مانجو", price: 45, stock: 18 },
+  ]},
+  { cat: "حلويات ومخبوزات", items: [
+    { id: "cro", name: "كرواسون زبدة", price: 35, stock: 15 },
+    { id: "che", name: "تشيز كيك", price: 65, stock: 10 },
+    { id: "cook", name: "كوكيز شوكولاتة", price: 25, stock: 4 },
+    { id: "muf", name: "مافن", price: 30, stock: 0 },
+  ]},
+];
+
+let cart = {}; // id -> qty
+let isAdmin = false;
+let storageReady = false;
+
+const STOCK_KEY = "inventory:stock-levels";
+
+async function loadStock(){
+  try{
+    const result = await window.storage.get(STOCK_KEY, true);
+    if(result && result.value){
+      const saved = JSON.parse(result.value);
+      MENU.forEach(cat=>cat.items.forEach(it=>{
+        if(saved[it.id] !== undefined) it.stock = saved[it.id];
+      }));
+    }
+  }catch(e){
+    // مفيش بيانات متحفوظة لسه، هنستخدم الكميات الافتراضية ونحفظها
+    await saveStock();
+  }
+  storageReady = true;
+}
+
+async function saveStock(){
+  const snapshot = {};
+  MENU.forEach(cat=>cat.items.forEach(it=> snapshot[it.id] = it.stock));
+  try{
+    await window.storage.set(STOCK_KEY, JSON.stringify(snapshot), true);
+  }catch(e){
+    console.error('تعذر حفظ المخزون', e);
+  }
+}
+
+function findItem(id){
+  for(const c of MENU) for(const it of c.items) if(it.id===id) return it;
+}
+
+function render(){
+  const root = document.getElementById('menuRoot');
+  root.innerHTML = '';
+  MENU.forEach(cat=>{
+    const catTitle = document.createElement('div');
+    catTitle.className = 'cat-title';
+    catTitle.innerHTML = `<h2>${cat.cat}</h2><div class="rule"></div>`;
+    root.appendChild(catTitle);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    cat.items.forEach(it=>{
+      const qty = cart[it.id] || 0;
+      const out = it.stock <= 0;
+      const low = it.stock > 0 && it.stock <= 5;
+      const stockText = isAdmin
+        ? `المخزون: ${it.stock}`
+        : (out ? 'غير متاح حالياً' : (low ? 'الكمية محدودة' : 'متاح'));
+      const card = document.createElement('div');
+      card.className = 'item';
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-name">${it.name}</div>
+          <div class="item-price">${it.price} ج.م</div>
+        </div>
+        <div class="stock ${out?'out':(low?'low':'')}">${stockText}</div>
+        ${isAdmin ? `
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" min="0" value="${it.stock}" data-restock="${it.id}" style="width:70px; padding:5px 8px; border-radius:6px; border:1px solid var(--line); font-family:'Cairo',sans-serif;">
+            <button data-act="restock" data-id="${it.id}" style="background:var(--olive); color:#fff; border:none; border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer;">تحديث</button>
+          </div>
+        ` : ''}
+        <div class="item-bottom">
+          ${qty>0 ? `
+            <div class="qty-control">
+              <button data-act="dec" data-id="${it.id}">−</button>
+              <span>${qty}</span>
+              <button data-act="inc" data-id="${it.id}" ${qty>=it.stock?'disabled':''}>+</button>
+            </div>
+          ` : `<span></span>`}
+          ${qty===0 ? `<button class="add-btn" data-act="add" data-id="${it.id}" ${out?'disabled':''}>${out?'خلصت':'إضافة'}</button>` : ''}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    root.appendChild(grid);
+  });
+
+  root.querySelectorAll('[data-act="restock"]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.id;
+      const input = root.querySelector(`[data-restock="${id}"]`);
+      const newVal = Math.max(0, parseInt(input.value) || 0);
+      findItem(id).stock = newVal;
+      await saveStock();
+      render();
+      updateCartBar();
+    });
+  });
+
+  root.querySelectorAll('[data-act]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      const it = findItem(id);
+      const cur = cart[id] || 0;
+      if(act==='add' || act==='inc'){
+        if(cur < it.stock) cart[id] = cur + 1;
+      } else if(act==='dec'){
+        cart[id] = Math.max(0, cur - 1);
+        if(cart[id]===0) delete cart[id];
+      }
+      render();
+      updateCartBar();
+    });
+  });
+}
+
+function cartTotalPrice(){
+  return Object.entries(cart).reduce((sum,[id,q])=>sum + findItem(id).price*q, 0);
+}
+function cartCount(){
+  return Object.values(cart).reduce((a,b)=>a+b,0);
+}
+
+function updateCartBar(){
+  document.getElementById('cartCount').textContent = cartCount();
+  document.getElementById('cartTotal').textContent = cartTotalPrice() + ' ج.م';
+  document.getElementById('checkoutBtn').disabled = cartCount()===0;
+}
+
+document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+  if(cartCount()===0) return;
+  const modalItems = document.getElementById('modalItems');
+  modalItems.innerHTML = Object.entries(cart).map(([id,q])=>{
+    const it = findItem(id);
+    return `<div class="modal-row"><span>${it.name} × ${q}</span><span>${it.price*q} ج.م</span></div>`;
+  }).join('');
+  document.getElementById('modalTotal').textContent = cartTotalPrice() + ' ج.م';
+  document.getElementById('deliveryType').value = 'pickup';
+  updateDeliveryUI();
+  document.getElementById('overlay').classList.add('open');
+});
+
+document.getElementById('cancelBtn').addEventListener('click', ()=>{
+  document.getElementById('overlay').classList.remove('open');
+});
+
+function updateDeliveryUI(){
+  const type = document.getElementById('deliveryType').value;
+  const isDelivery = type === 'delivery';
+  document.getElementById('addressField').style.display = isDelivery ? 'block' : 'none';
+  document.getElementById('deliveryRow').style.display = isDelivery ? 'block' : 'none';
+  const base = cartTotalPrice();
+  document.getElementById('deliveryFeeText').textContent = DELIVERY_FEE + ' ج.م';
+  document.getElementById('finalTotal').textContent = (base + DELIVERY_FEE) + ' ج.م';
+}
+document.getElementById('deliveryType').addEventListener('change', updateDeliveryUI);
+
+document.getElementById('sendBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const deliveryType = document.getElementById('deliveryType').value;
+  const address = document.getElementById('custAddress').value.trim();
+  const isDelivery = deliveryType === 'delivery';
+
+  if(!name){
+    alert('من فضلك اكتب اسمك');
+    return;
+  }
+  if(!phone){
+    alert('من فضلك اكتب رقم تليفونك');
+    return;
+  }
+  if(isDelivery && !address){
+    alert('من فضلك اكتب عنوان التوصيل بالتفصيل');
+    return;
+  }
+
+  // خصم من المخزون وحفظه بشكل دائم لكل الزباين
+  Object.entries(cart).forEach(([id,q])=>{
+    const it = findItem(id);
+    it.stock = Math.max(0, it.stock - q);
+  });
+  await saveStock();
+
+  const itemsTotal = cartTotalPrice();
+  const finalTotal = isDelivery ? itemsTotal + DELIVERY_FEE : itemsTotal;
+
+  // بناء رسالة واتساب
+  let msg = `*طلب جديد من موقع Desha Café* ☕\n\n`;
+  msg += `الاسم: ${name}\n`;
+  msg += `التليفون: ${phone}\n`;
+  msg += isDelivery ? `طريقة الاستلام: توصيل للمنزل\n` : `طريقة الاستلام: استلام من الكافيه\n`;
+  if(isDelivery) msg += `العنوان: ${address}\n`;
+  msg += `\nالطلب:\n`;
+  Object.entries(cart).forEach(([id,q])=>{
+    const it = findItem(id);
+    msg += `- ${it.name} × ${q} = ${it.price*q} ج.م\n`;
+  });
+  msg += `\nإجمالي الأصناف: ${itemsTotal} ج.م`;
+  if(isDelivery) msg += `\nرسوم التوصيل: ${DELIVERY_FEE} ج.م`;
+  msg += `\n*الإجمالي النهائي: ${finalTotal} ج.م*`;
+
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+
+  cart = {};
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('custName').value='';
+  document.getElementById('custPhone').value='';
+  document.getElementById('custAddress').value='';
+  render();
+  updateCartBar();
+});
+
+document.getElementById('adminToggle').addEventListener('click', ()=>{
+  const pass = prompt('كلمة سر الإدارة:');
+  if(pass === ADMIN_PASSWORD){
+    isAdmin = true;
+    document.getElementById('adminBar').style.display = 'flex';
+    document.getElementById('adminToggle').style.display = 'none';
+    render();
+  } else if(pass !== null){
+    alert('كلمة السر غلط');
+  }
+});
+document.getElementById('exitAdmin').addEventListener('click', ()=>{
+  isAdmin = false;
+  document.getElementById('adminBar').style.display = 'none';
+  document.getElementById('adminToggle').style.display = 'block';
+  render();
+});
+
+render();
+updateCartBar();
+(async ()=>{
+  await loadStock();
+  render();
+  updateCartBar();
+})();
+</script>
+
+</body>
+</html>
